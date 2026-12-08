@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國科會計畫寫作與審閱助手：架構與操作</title>
+<style>
+:root{
+  --bg:#ffffff; --fg:#1f2328; --muted:#59636e; --line:#d8dee4; --soft:#f6f8fa;
+  --accent:#1f5f99; --warn-bg:#fff8e6; --warn-line:#e3b341; --code-bg:#f3f4f6;
+  --write:#e8f3ec; --write-stroke:#4f8f68; --review:#e7f0fa; --review-stroke:#5b8fc4;
+  --hub:#fdf3dc; --hub-stroke:#c99a2e; --stroke:#8c959f;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#16191d; --fg:#e6e8eb; --muted:#9aa4ae; --line:#30363d; --soft:#1d2126;
+    --accent:#79b0e6; --warn-bg:#2b2414; --warn-line:#9e7a1f; --code-bg:#22272e;
+    --write:#16281d; --write-stroke:#5a9a74; --review:#1b2a3a; --review-stroke:#5a8cc0;
+    --hub:#30280f; --hub-stroke:#b08a2c; --stroke:#6e7781;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font:16px/1.75 "Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+main{max-width:880px;margin:0 auto;padding:40px 16px 80px}
+h1{font-size:1.7rem;line-height:1.35;margin:0 0 6px}
+h2{font-size:1.25rem;margin:48px 0 12px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:1.05rem;margin:28px 0 8px}
+p,li{max-width:74ch}
+a{color:var(--accent)}
+.sub{color:var(--muted);margin:0 0 20px}
+nav.toc{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:12px 18px;margin:20px 0}
+nav.toc ol{margin:0;padding-left:1.3em;columns:2;column-gap:32px}
+.note{background:var(--warn-bg);border-left:4px solid var(--warn-line);padding:12px 16px;margin:16px 0;border-radius:0 6px 6px 0}
+.note p{margin:4px 0}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.92em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+pre{position:relative;background:var(--code-bg);border:1px solid var(--line);border-radius:6px;
+  padding:38px 14px 12px;overflow-x:auto;margin:10px 0 16px;font-size:.92rem;line-height:1.65}
+pre code{background:none;padding:0;white-space:pre-wrap;font-family:inherit}
+button.copy{position:absolute;top:6px;right:6px;font:inherit;font-size:.78rem;padding:2px 10px;
+  border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--muted);cursor:pointer}
+button.copy:hover{color:var(--fg)}
+.table-wrap{overflow-x:auto;margin:10px 0 16px}
+table{border-collapse:collapse;width:100%;font-size:.94rem}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:600;white-space:nowrap}
+ol.steps>li{margin-bottom:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{border:1px solid var(--line);border-radius:6px;padding:12px 16px}
+.card h3{margin-top:4px}
+.card.write{background:var(--write);border-color:var(--write-stroke)}
+.card.review{background:var(--review);border-color:var(--review-stroke)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:14px 0}
+.flow .step{flex:1 1 150px;border:1px solid var(--line);border-radius:6px;padding:8px 12px;background:var(--soft);font-size:.92rem}
+.flow .step b{display:block}
+.flow .step.w{background:var(--write);border-color:var(--write-stroke)}
+.flow .step.r{background:var(--review);border-color:var(--review-stroke)}
+.tag{display:inline-block;font-size:.76rem;padding:0 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-left:6px;white-space:nowrap}
+figure{margin:18px 0}
+figure svg{width:100%;height:auto;display:block}
+.figcap{color:var(--muted);font-size:.9rem;margin-top:6px}
+svg text{font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;fill:var(--fg);font-size:13px}
+svg .h{font-weight:700;font-size:14px}
+svg .t2{fill:var(--muted);font-size:12px}
+svg .box{fill:var(--soft);stroke:var(--stroke)}
+svg .wbox{fill:var(--write);stroke:var(--write-stroke)}
+svg .rbox{fill:var(--review);stroke:var(--review-stroke)}
+svg .hub{fill:var(--hub);stroke:var(--hub-stroke)}
+svg .frame{fill:none;stroke:var(--stroke);stroke-dasharray:5 4}
+svg .arrow{stroke:var(--stroke);stroke-width:1.5;fill:none;marker-end:url(#ah)}
+svg .arrow2{stroke:var(--stroke);stroke-width:1.5;fill:none;marker-end:url(#ah);marker-start:url(#ahs)}
+details{border:1px solid var(--line);border-radius:6px;padding:8px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:600}
+.chat{border:1px solid var(--line);border-radius:6px;margin:12px 0;overflow:hidden}
+.chat .u,.chat .a{padding:10px 14px;white-space:pre-wrap;font-size:.93rem}
+.chat .u{background:var(--soft);border-bottom:1px solid var(--line)}
+.chat .u::before{content:"你：";font-weight:700}
+.chat .a::before{content:"助手：";font-weight:700}
+footer{margin-top:56px;color:var(--muted);font-size:.88rem}
+@media (max-width:640px){.two{grid-template-columns:1fr} h1{font-size:1.45rem} nav.toc ol{columns:1}}
+</style>
+</head>
+<body>
+<main>
+
+<h1>國科會計畫寫作與審閱助手</h1>
+<p class="sub">技能 <code>nstc-proposal-coach</code> v1.1.0｜裝進 Claude、ChatGPT 或 Gemini 的對話，陪你寫計畫；你需要時再啟動審查。規則與審查機器人程式版（nstc-review v1.2.1）是同一份。</p>
+
+<div class="note">
+  <p><strong>使用原則</strong></p>
+  <p>只用於<strong>團隊自己的草稿</strong>。擔任審查委員時收到的他人計畫，不可使用。</p>
+  <p>貼上或上傳前，先移除姓名等個資與不想外流的資料；到平台的資料控制設定，確認對話是否會被用來訓練模型。</p>
+  <p>分數未經正式驗證，同一份草稿重審結果會有出入。重點看修改建議；送件前的正式預審請用程式版。</p>
+</div>
+
+<nav class="toc"><ol>
+<li><a href="#what">它能做什麼</a></li>
+<li><a href="#arch">架構</a></li>
+<li><a href="#install">安裝</a></li>
+<li><a href="#use">操作</a></li>
+<li><a href="#say">可以直接說的話</a></li>
+<li><a href="#review">審查怎麼運作</a></li>
+<li><a href="#demo">測試對話節錄</a></li>
+<li><a href="#files">檔案說明</a></li>
+<li><a href="#vs">對話版與程式版</a></li>
+<li><a href="#maintain">維護</a></li>
+</ol></nav>
+
+<h2 id="what">1. 它能做什麼</h2>
+<div class="two">
+<div class="card write">
+<h3>陪寫（預設）</h3>
+<p>從一個研究想法開始，先整理成「架構對應矩陣」，再依矩陣寫出各種稿件：題目與骨架、研究缺口、風險與備案表、預期成果表、時程表、中英文摘要、架構圖的文字。</p>
+<p>陪寫時不打分數、不模擬委員。每寫完一段，只做那一段的小檢查。</p>
+</div>
+<div class="card review">
+<h3>審查（你說了才啟動）</h3>
+<p>你說「幫我審」時，依十大重點與四位模擬委員審查草稿，給出固定編號的修改建議，每條附原文位置、問題、可直接貼上的改寫範例。</p>
+<p>之後可以說「照建議 3 改」，回到陪寫繼續改稿。</p>
+</div>
+</div>
+<p>不論哪一種，它都遵守同一組規則：不捏造數字、文獻、機構；缺的資料寫成 <code>[需作者補：…]</code>；引用草稿要逐字；語氣科學中立。</p>
+
+<h2 id="arch">2. 架構</h2>
+<figure>
+<svg viewBox="0 0 800 640" role="img" aria-label="技能架構圖">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--stroke)"/></marker>
+<marker id="ahs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10 0L0 5L10 10z" fill="var(--stroke)"/></marker>
+</defs>
+
+<!-- row 1 -->
+<rect class="box" x="40" y="16" width="200" height="54" rx="6"/>
+<text x="140" y="39" text-anchor="middle" class="h">同事</text>
+<text x="140" y="58" text-anchor="middle" class="t2">用平常說話的方式提出需求</text>
+<rect class="box" x="330" y="16" width="430" height="54" rx="6"/>
+<text x="545" y="39" text-anchor="middle" class="h">對話平台</text>
+<text x="545" y="58" text-anchor="middle" class="t2">Claude ｜ ChatGPT ｜ Gemini（已安裝技能，或附上單檔版）</text>
+<path class="arrow2" d="M244 43H326"/>
+
+<path class="arrow" d="M545 70V98"/>
+
+<!-- skill frame -->
+<rect class="frame" x="20" y="100" width="760" height="372" rx="8"/>
+<text x="36" y="122" class="h">技能 nstc-proposal-coach</text>
+
+<!-- core -->
+<rect class="box" x="36" y="134" width="728" height="62" rx="6"/>
+<text x="52" y="157" class="h">SKILL.md　核心指令</text>
+<text x="52" y="179" class="t2">開場與使用原則 → 判斷你在哪個階段 → 十條鐵則（不捏造、文獻來源、逐字引用、語氣中立、少問多做…）</text>
+
+<!-- modes -->
+<rect class="wbox" x="36" y="214" width="250" height="150" rx="6"/>
+<text x="161" y="238" text-anchor="middle" class="h">陪寫（預設）</text>
+<text x="52" y="262">W1 主問題與題目</text>
+<text x="52" y="282">W2 建矩陣</text>
+<text x="52" y="302">W3 骨架</text>
+<text x="52" y="322">W4 稿件（缺口、風險、成果、</text>
+<text x="52" y="340">　　時程、摘要、架構圖文字）</text>
+<text x="52" y="358">W5 小檢查（不打分數）</text>
+
+<rect class="hub" x="316" y="244" width="168" height="90" rx="45"/>
+<text x="400" y="278" text-anchor="middle" class="h">架構對應矩陣</text>
+<text x="400" y="298" text-anchor="middle" class="t2">主問題＋每個 Aim 一列</text>
+<text x="400" y="315" text-anchor="middle" class="t2">稿件與審查的共同依據</text>
+
+<rect class="rbox" x="514" y="214" width="250" height="150" rx="6"/>
+<text x="639" y="238" text-anchor="middle" class="h">審查（要求時才啟動）</text>
+<text x="530" y="262">快審：致命缺口＋5 條建議</text>
+<text x="530" y="282">完整審查：① 四位委員</text>
+<text x="530" y="302">② 修改建議（建議 1、2…）</text>
+<text x="530" y="322">③ 十大重點　④ 矩陣　⑤ 新穎性</text>
+<text x="530" y="342">⑥ 格式與硬性規定</text>
+<text x="530" y="358">⑦ 需作者補充</text>
+
+<path class="arrow2" d="M290 289H312"/>
+<path class="arrow2" d="M488 289H510"/>
+
+<!-- loop arrows -->
+<path class="arrow" d="M639 364C639 392 600 396 400 396C200 396 161 392 161 368"/>
+<text x="400" y="390" text-anchor="middle" class="t2">「照建議 N 改」→ 改稿，更新矩陣</text>
+
+<!-- refs -->
+<text x="36" y="424" class="h">references/　做到那一步才讀</text>
+<g>
+<rect class="box" x="36" y="434" width="138" height="30" rx="5"/><text x="105" y="454" text-anchor="middle">十大重點檢核表</text>
+<rect class="box" x="183" y="434" width="138" height="30" rx="5"/><text x="252" y="454" text-anchor="middle">架構對應矩陣</text>
+<rect class="box" x="330" y="434" width="138" height="30" rx="5"/><text x="399" y="454" text-anchor="middle">寫作模板</text>
+<rect class="box" x="477" y="434" width="138" height="30" rx="5"/><text x="546" y="454" text-anchor="middle">審查流程</text>
+<rect class="box" x="624" y="434" width="140" height="30" rx="5"/><text x="694" y="454" text-anchor="middle">語氣與格式</text>
+</g>
+
+<!-- source row -->
+<path class="arrow" d="M400 520V476"/>
+<rect class="box" x="36" y="522" width="230" height="64" rx="6"/>
+<text x="151" y="546" text-anchor="middle" class="h">nstc-review 的 config</text>
+<text x="151" y="566" text-anchor="middle" class="t2">十大重點、四位委員、語氣表</text>
+<rect class="box" x="306" y="522" width="188" height="64" rx="6"/>
+<text x="400" y="546" text-anchor="middle" class="h">build.py</text>
+<text x="400" y="566" text-anchor="middle" class="t2">加上 src/ 的指令與模板</text>
+<path class="arrow" d="M270 554H302"/>
+<rect class="rbox" x="534" y="522" width="230" height="64" rx="6"/>
+<text x="649" y="546" text-anchor="middle" class="h">程式版 nstc-review</text>
+<text x="649" y="566" text-anchor="middle" class="t2">送件前的正式預審</text>
+<path class="arrow" d="M151 590V614H649V590" style="marker-end:url(#ah)"/>
+<text x="400" y="632" text-anchor="middle" class="t2">兩邊用同一份規則：改了 config，重跑 build.py，技能就跟著更新</text>
+</svg>
+<div class="figcap">圖 1　技能的組成。核心指令很短，負責判斷階段與守規則；細節放在五個參考檔，做到那一步才讀。矩陣是陪寫與審查共用的底稿。</div>
+</figure>
+
+<h3>一次對話大概長這樣</h3>
+<div class="flow">
+<div class="step"><b>開場</b>說明能做什麼與使用原則（只說一次）</div>
+<div class="step"><b>判斷階段</b>只有想法、有 Aim、有段落、有完整草稿</div>
+<div class="step w"><b>陪寫</b>矩陣 → 稿件 → 小檢查，來回幾輪</div>
+<div class="step r"><b>審查</b>你說「幫我審」才啟動</div>
+<div class="step w"><b>改稿</b>「照建議 N 改」，改完更新矩陣</div>
+</div>
+
+<h2 id="install">3. 安裝</h2>
+<p>檔案都在這個資料夾的 <code>安裝包\</code> 裡。先看自己用哪個平台：</p>
+<div class="table-wrap"><table>
+<tr><th>你用的是</th><th>裝法</th><th>用到的檔案</th></tr>
+<tr><td>Claude（claude.ai 或桌面版，免費版以上）</td><td><a href="#i-claude">上傳技能壓縮檔</a></td><td><code>技能版\nstc-proposal-coach.zip</code></td></tr>
+<tr><td>Gemini（個人 Google 帳號，網頁版或 Mac 版）</td><td><a href="#i-gemini">技能 → ＋ → 上傳資料夾；對話用 @ 叫用</a></td><td><code>技能版\nstc-proposal-coach\</code> 資料夾</td></tr>
+<tr><td>ChatGPT Business、Enterprise、Edu</td><td><a href="#i-chatgpt">上傳技能</a></td><td><code>技能版\nstc-proposal-coach.zip</code></td></tr>
+<tr><td>ChatGPT 個人帳號（Free、Go、Plus、Pro）</td><td><a href="#i-single">用專案，或每次附上單檔版</a></td><td><code>單檔版\</code> 的三個檔</td></tr>
+<tr><td>其他聊天工具，或不想安裝</td><td><a href="#i-single">每次附上單檔版</a></td><td><code>單檔版\</code> 的三個檔</td></tr>
+</table></div>
+<p class="figcap">各平台的選單位置依官方說明頁整理（2026-12-08 查閱），平台改版後可能不同。Gemini 網頁版已在 2026-12-08 用真實帳號實際安裝並跑完一次對話；Claude、ChatGPT 的上傳步驟還沒有實際操作過。單檔版不需要任何設定，上傳遇到問題時先用它。</p>
+
+<h3 id="i-claude">Claude</h3>
+<ol class="steps">
+<li>個人方案：到 <em>Settings → Capabilities</em>，確認「Code execution and file creation」是開的（預設開啟）。Team、Enterprise 由管理者在 <em>Organization settings → Plugins &amp; skills</em> 開啟。</li>
+<li>左側 <em>Customize → Skills</em>，按「+」→「+ Create skill」→「Upload a skill」，選 <code>nstc-proposal-coach.zip</code>。</li>
+<li>確認清單裡這個技能的開關是開的。</li>
+<li>開新對話，直接說你要做什麼（見<a href="#use">操作</a>）。沒有自動啟動時，加一句「請用 nstc-proposal-coach 技能」。</li>
+</ol>
+<p>Team、Enterprise 可以在技能旁的「⋯」選 <em>Share</em> 分享給同事；管理者也可以加成全組織的技能。來源：<a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude">Use skills in Claude</a>、<a href="https://support.claude.com/en/articles/12512198-how-to-create-custom-skills">How to create custom skills</a>。</p>
+
+<h3 id="i-gemini">Gemini</h3>
+<ol class="steps">
+<li>到 gemini.google.com（或 Mac 版），左側選單 <em>顯示更多 → 自訂</em>（英文介面 <em>Customize</em>），切到 <em>技能</em> 分頁。</li>
+<li>按右上角 <em>＋ → 上傳</em>，點「資料夾」，選 <code>安裝包\技能版\nstc-proposal-coach</code> <strong>資料夾</strong>（不是壓縮檔）。確認名稱是 <code>nstc-proposal-coach</code>、檔案樹裡有 <code>SKILL.md</code> 與 <code>references</code> 資料夾，按「建立」。</li>
+<li>在對話裡輸入 <code>@</code>，從「技能」清單選 <code>nstc-proposal-coach</code>，再附上草稿、打你要做的事。輸入 <code>/</code> 已經叫不出技能（2026-12-08 實測：Gemini 提示「『/』已改為『@』」）。</li>
+<li>Word 檔可以審內容；要檢查頁數、字級、黑白列印，請把 Word 另存成 PDF 一起上傳。</li>
+</ol>
+<p>Gemini 原本的 Gem 已在 2026-11-17 轉為技能並改成唯讀，2026-12-17 移除（個人帳號），所以這裡不提供 Gem 的裝法。來源：<a href="https://support.google.com/gemini/answer/18560919">Gemini 說明：Skills</a>。</p>
+
+<h3 id="i-chatgpt">ChatGPT（Business、Enterprise、Edu）</h3>
+<ol class="steps">
+<li>側邊欄 <em>Plugins</em>，切到 <em>Skills</em> 分頁，按 <em>Add → Upload from your computer</em>，選 <code>nstc-proposal-coach.zip</code>。</li>
+<li>上傳後會經過掃描，可能顯示「Needs Review」；工作區管理者要先開啟「Enable skill uploading」。</li>
+<li>裝好後 ChatGPT 會在相關對話自動使用；可以用 <em>Skills → ⋯ → Share</em> 分享給同事。</li>
+</ol>
+<p>官方說明頁沒有寫明上傳的檔案格式；壓縮檔被拒絕時改用下面的單檔版。個人帳號目前不在官方列出的可用範圍內。自訂 GPT 已不能在個人帳號新建，並預定 2026-12-11 停用，所以不提供 GPT 的裝法。來源：<a href="https://help.openai.com/en/articles/20001066-skills-in-chatgpt">Skills in ChatGPT</a>、<a href="https://help.openai.com/en/articles/8554397-creating-a-gpt">Creating a GPT</a>。</p>
+
+<h3 id="i-single">單檔版（任何平台都能用）</h3>
+<p><strong>每次對話附檔</strong>：開新對話，附上 <code>單檔版\國科會計畫助手.txt</code>，再貼這段，把最後一行換成你的情況：</p>
+<pre><code>請先讀完我附上的〈國科會計畫助手.txt〉。之後這整個對話，都依照它的規則當我的國科會計畫寫作與審閱助手。
+讀完後照檔案裡「第一次回應」的說明開始。
+
+我的情況：（在這裡寫你目前有什麼、想做什麼；例如「我有題目和三個 Aim，想先整理架構」）</code></pre>
+<p><strong>用專案（ChatGPT、Claude 都有）</strong>：建立一個專案，把 <code>國科會計畫助手.txt</code> 加進專案檔案，專案指令貼下面這段。之後在這個專案裡開的對話都會套用，不必每次附檔。</p>
+<pre><code>這個專案的每一個對話，都依照專案檔案〈國科會計畫助手.txt〉的規則，當我的國科會計畫寫作與審閱助手。
+每個新對話開始時先讀那個檔案，照裡面「第一次回應」的說明開始；之後每一步都先查檔案裡對應的附錄再做。</code></pre>
+
+<h2 id="use">4. 操作</h2>
+<p>不需要記指令。用平常說話的方式講你現在有什麼、想做什麼，它會判斷從哪一步開始。下面是幾種常見的開場：</p>
+
+<h3>只有想法</h3>
+<pre><code>我想寫一個三年期的國科會計畫，想用＿＿資料看＿＿和＿＿的關係。現在只有這個想法。</code></pre>
+<p>它會先幫你把想法收成一句主問題，給 2–3 個題目寫法，最多問你 3 個問題。</p>
+
+<h3>已經有 Aim</h3>
+<pre><code>主問題是＿＿。Aim 有三個：1 ＿＿；2 ＿＿；3 ＿＿。資料用＿＿。幫我建矩陣。</code></pre>
+<p>它會建一張架構對應矩陣，還沒講到的格子標 <code>[需作者補：…]</code>，並做「第一年失敗時後面還能做什麼」的壓力測試。</p>
+
+<h3>要寫某一段</h3>
+<pre><code>幫我寫風險與備案表。</code></pre>
+<p>可以換成研究缺口、預期成果表、時程表、摘要、架構圖怎麼畫。完整清單見<a href="#say">下一節</a>。</p>
+
+<h3>要審查</h3>
+<pre><code>這是我們團隊自己的草稿。幫我做完整審查。計畫第一年是 2027 年，三年期。</code></pre>
+<p>附上計畫內容的 PDF（有摘要、經費表、甘特圖就一起附）。只想先看重點就說「快審」。</p>
+
+<h3>依建議改稿</h3>
+<pre><code>照建議 3 改。</code></pre>
+<p>它會給可以直接貼上的改寫，並列出摘要、架構圖、時程、經費哪裡要同步改。</p>
+
+<h3>每次回應最後的「需作者補充」</h3>
+<p>它不會替你編數字、文獻、合作單位。缺的資料會寫成 <code>[需作者補：…]</code>，並在回應最後列成清單。把清單上的資料補給它，它會填回去。</p>
+
+<h2 id="say">5. 可以直接說的話</h2>
+<div class="table-wrap"><table>
+<tr><th>你說</th><th>它給你</th><th>對應的十大重點</th></tr>
+<tr><td>幫我想題目、收斂主問題</td><td>主問題一句話，2–3 個題目寫法</td><td>1</td></tr>
+<tr><td>建矩陣、整理架構</td><td>架構對應矩陣：主問題，加上每個 Aim 的缺口、資料、方法、產出、備案、年期、回到主問題</td><td>4</td></tr>
+<tr><td>排骨架、章節怎麼排</td><td>章節標題結構；以問題命名、用詞對仗</td><td>1、4</td></tr>
+<tr><td>寫研究缺口、寫背景</td><td>已知、未知、本計畫三段；文獻只用你給的或它實際查到的</td><td>1</td></tr>
+<tr><td>風險與備案</td><td>每個 Aim 一張風險表，加第一年失敗時的替代路線</td><td>2、3</td></tr>
+<tr><td>預期成果</td><td>每年可計數的交付物表</td><td>3、8</td></tr>
+<tr><td>排時程、甘特圖</td><td>可貼進 Excel 的時程表，加時程檢查</td><td>3、10</td></tr>
+<tr><td>經費對一下</td><td>經費與工作項目的對應檢查（要給經費表）</td><td>10</td></tr>
+<tr><td>寫摘要</td><td>中文摘要、逐句對應的英文摘要、計畫概述、關鍵詞</td><td>1、4、7</td></tr>
+<tr><td>架構圖怎麼畫</td><td>版型建議與每個框的文字（不產生圖片）</td><td>5、6</td></tr>
+<tr><td>改這段、潤稿</td><td>改寫，說明改了什麼、連動要改哪裡</td><td>7</td></tr>
+<tr><td>對這段做小檢查</td><td>這一段還缺什麼，2–5 條；不打分數</td><td>依段落</td></tr>
+<tr><td>快審</td><td>整體判斷、致命缺口、最優先 5 條建議</td><td>全部</td></tr>
+<tr><td>完整審查</td><td>七節審查結果（見下一節）</td><td>全部</td></tr>
+<tr><td>照建議 N 改、解釋建議 N</td><td>改寫與連動修改；或說明委員為什麼在意</td><td></td></tr>
+</table></div>
+
+<h2 id="review">6. 審查怎麼運作</h2>
+<p>完整審查的輸出順序固定，和程式版的審查報告相同。每一節第一行是一句總結。一則回應放不下時，它會先給 ①②，你回「繼續」再給其餘。</p>
+<div class="table-wrap"><table>
+<tr><th>節</th><th>內容</th></tr>
+<tr><td>① 四位委員意見</td><td>領域專家、方法學與統計、非本領域、細節與格式，各給建議（推薦／邊緣／不推薦）、3 個優點、3 個缺點、最想問的問題</td></tr>
+<tr><td>② 修改建議</td><td>總評、整體判斷、先改哪幾條、建議保留的優點；每條建議有固定編號、優先度（致命／重要／小修）、原文位置、問題、改寫範例、連動修改、工作量</td></tr>
+<tr><td>③ 十大重點</td><td>每點分數與 30 個細項的判定（達成／部分／未達／無資料）；★ 致命缺口</td></tr>
+<tr><td>④ 架構對應矩陣</td><td>完整矩陣，加孤兒段落、年期壓力測試、用詞對仗、圖文一致</td></tr>
+<tr><td>⑤ 新穎性</td><td>平台有搜尋工具時查 PubMed，列最相近的 3–5 篇與差異；沒有就寫「未檢索」並給檢索詞</td></tr>
+<tr><td>⑥ 格式與硬性規定</td><td>頁數、架構圖、黑白列印、字級、近期文獻、追蹤修訂、範本殘留、日期、語氣、年期篇幅；看不到的寫「未檢查」（頁數、字級、黑白列印要上傳 PDF 才會檢查）</td></tr>
+<tr><td>⑦ 需作者補充</td><td>所有要你補的資料清單</td></tr>
+</table></div>
+<p><strong>草稿還沒寫完時</strong>：研究方法、預期成果這類章節整章空白時，它會做「部分審查」：只審有內容的章節，委員與整體判斷寫「暫不判斷」，分數標明只含有資料的幾點，不能和完整草稿的分數比較。</p>
+<p><strong>分數怎麼算</strong>：細項達成拿全部權重，部分拿一半，未達 0 分，無資料不計入；每點 10 分，總分是各點平均乘以 10。對話版只算一次；程式版是四位委員各算一次再平均。兩邊的分數不要直接比較。</p>
+
+<h2 id="demo">7. 測試對話節錄</h2>
+<p>下面兩段節錄自 2026-12-08 的測試：把技能的檔案和固定的使用者訊息交給 Claude 的模型，讓它照規則回應。陪寫用的是較小的模型（Haiku），審查用 Sonnet；審查的草稿是合成的測試計畫書。兩次測試都不是在 claude.ai、ChatGPT、Gemini 的實際產品裡跑的。完整對話在 <code>範例對話\</code>。</p>
+
+<h3>陪寫：只有一個想法</h3>
+<div class="chat">
+<div class="u">我想寫一個三年期的國科會計畫，想用健保資料庫看第二型糖尿病人用 SGLT2 抑制劑會不會比較容易骨折。現在只有這個想法。</div>
+<div class="a">我可以陪你從主問題、架構對應矩陣寫到各段稿件；你要求時，也能做快審或完整審查。
+
+使用原則：只處理團隊自己的草稿；若你是審查委員、手上是他人的計畫，請不要貼進來；貼上前先移除姓名等個資與不想外流的資料。
+
+你目前只有研究想法，所以從 W1（收斂主問題）開始。我把「會不會比較容易骨折」改寫成「是否不同」，因為目前還沒有資料支持方向，先保持中立。
+
+主問題（一句話）
+在第二型糖尿病患者中，使用 SGLT2 抑制劑與使用 [需作者補：比較對象] 者，之後的骨折風險是否不同？
+
+題目寫法（3 個）
+1. SGLT2 抑制劑與第二型糖尿病患者骨折風險：以健保資料庫探討
+2. 以全國健保資料庫評估第二型糖尿病患者使用 SGLT2 抑制劑後的骨折風險
+3. 第二型糖尿病患者使用 SGLT2 抑制劑與骨折：健保資料庫的比較分析
+（節錄；每個題目後面原本各有一句差別說明）
+
+需作者補充
+- [需作者補：比較對象]：SGLT2 抑制劑以外的哪一組？例如另一類降血糖藥，或未使用降血糖藥者。</div>
+</div>
+<p>之後使用者給了三個 Aim，請它建矩陣。它建出矩陣後做了年期壓力測試，指出三個 Aim 都依賴同一份還沒申請的資料，第一年沒拿到就全部停擺。使用者再要求寫研究缺口時，因為沒有搜尋工具，它沒有列任何文獻，「已知」段留成待補，並給了 5 組 PubMed 檢索詞。</p>
+
+<h3>審查：其中一條修改建議</h3>
+<div class="chat">
+<div class="u">（附上合成的測試計畫書 PDF）這是我們團隊自己的草稿。幫我做完整審查。計畫第一年是 2027 年，三年期。</div>
+<div class="a">（節錄第 ② 節的第一條；這次審查共 10 條建議：致命 2、重要 6、小修 2）
+
+建議 1｜致命｜細項 2a、3b｜第 1 頁｜動作：補｜工作量：中
+原文：「第一年：申請資料庫、申請 IRB、文獻回顧。」
+問題：第二年建立世代依賴第一年申請資料庫，全文沒有風險與備案。資料庫或 IRB 未如期核准時，第二、三年沒有可替代的工作，形成骨牌。委員可能會問：「資料庫如果第一年沒拿到，後兩年做什麼？」
+改寫範例：
+第一年工作：申請 [需作者補：資料庫名稱]（預計 [需作者補：月份] 前取得）、申請 IRB（預計 [需作者補：月份] 前核准），並完成文獻回顧與分析計畫書（含世代定義、主要與次要分析、負向對照結局）。
+（中略：風險與備案表）
+第一年未成功時：第二年改為 [需作者補：替代工作與產出]，第三年改為 [需作者補：替代工作與產出]。
+連動修改：第二、三年工作描述、架構圖（第一年框）、時程表與甘特圖、經費（若替代路線需要額外資源）。</div>
+</div>
+<p>這次審查分成兩則回應：第一則是四位委員與修改建議，使用者回「繼續」後給十大重點（總分 35，經費一點因為沒附經費表判無資料）、矩陣、新穎性（沒有搜尋工具，寫「未檢索」）、格式與需作者補充。使用者再說「照建議 1 改」，它給了可貼上的改寫與連動修改。</p>
+<p>這兩次測試讓參與測試的模型回報了 11 處規則不清楚的地方（例如 ★ 細項判「部分」時該列哪個優先度、草稿沒有分 Aim 時矩陣怎麼列），都已經補進技能。上面的節錄是補之前那一版的輸出。</p>
+
+<h2 id="files">8. 檔案說明</h2>
+<div class="table-wrap"><table>
+<tr><th>位置</th><th>內容</th><th>給誰</th></tr>
+<tr><td><code>index.html</code></td><td>這一頁</td><td>所有人</td></tr>
+<tr><td><code>安裝包\技能版\nstc-proposal-coach.zip</code></td><td>技能壓縮檔：<code>SKILL.md</code> 加 <code>references\</code> 五個檔</td><td>Claude、ChatGPT 工作區</td></tr>
+<tr><td><code>安裝包\技能版\nstc-proposal-coach\</code></td><td>同一份內容的資料夾</td><td>Gemini</td></tr>
+<tr><td><code>安裝包\單檔版\國科會計畫助手.txt</code></td><td>核心指令與五個參考檔合成一個檔</td><td>任何平台</td></tr>
+<tr><td><code>安裝包\單檔版\開場提示.txt</code>、<code>專案指令.txt</code></td><td>搭配單檔版貼上的兩段文字</td><td>任何平台</td></tr>
+<tr><td><code>範例對話\</code></td><td>兩份完整的測試對話：陪寫、審查</td><td>想先看效果的人</td></tr>
+<tr><td><code>src\</code>、<code>build.py</code></td><td>技能的原始檔與組裝程式</td><td>維護的人</td></tr>
+</table></div>
+<p>技能裡的六個檔：</p>
+<div class="table-wrap"><table>
+<tr><th>檔案</th><th>內容</th><th>什麼時候被讀</th></tr>
+<tr><td><code>SKILL.md</code></td><td>開場、判斷階段、十條鐵則、陪寫與審查的流程</td><td>每次對話</td></tr>
+<tr><td><code>references\checklist.md</code></td><td>十大重點、30 個細項、權重、★ 致命細項、每個細項的寫作提示</td><td>小檢查、審查</td></tr>
+<tr><td><code>references\matrix.md</code></td><td>架構對應矩陣的欄位、樣板、怎麼建</td><td>建矩陣</td></tr>
+<tr><td><code>references\writing.md</code></td><td>八種稿件的模板與小檢查</td><td>寫稿</td></tr>
+<tr><td><code>references\review.md</code></td><td>審查步驟、四位委員、輸出格式、計分、改稿</td><td>審查、改稿</td></tr>
+<tr><td><code>references\rules.md</code></td><td>語氣對照表、架構圖 never 清單、硬性規定、待補標記</td><td>談到語氣與格式時</td></tr>
+</table></div>
+
+<h2 id="vs">9. 對話版與程式版</h2>
+<div class="table-wrap"><table>
+<tr><th></th><th>對話版（這個技能）</th><th>程式版（nstc-review）</th></tr>
+<tr><td>適合</td><td>寫作過程中隨時問、改稿</td><td>送件前的正式預審</td></tr>
+<tr><td>四位委員</td><td>一個模型依序扮演</td><td>四次獨立呼叫，互不影響</td></tr>
+<tr><td>分數</td><td>一份判定表算一次</td><td>四位各算一次再平均，可看出分歧</td></tr>
+<tr><td>引用核對</td><td>模型自己核對</td><td>程式逐字比對原文</td></tr>
+<tr><td>硬性檢查</td><td>只能看讀得到的內容</td><td>程式量頁數、字級、灰階、追蹤修訂</td></tr>
+<tr><td>PubMed</td><td>要平台有搜尋工具</td><td>程式直接檢索</td></tr>
+<tr><td>架構圖、甘特圖</td><td>只給文字與表格</td><td>產出可編輯的 PowerPoint、Excel</td></tr>
+<tr><td>需要安裝</td><td>上傳一個檔</td><td>Python 與模型帳號</td></tr>
+</table></div>
+<p>建議的用法：寫作期間用對話版；整份草稿完成後，用程式版跑一次正式預審，再把審查報告的建議帶回對話版改稿（說「照建議 N 改」並貼上那一條）。</p>
+
+<h2 id="maintain">10. 維護</h2>
+<ul>
+<li>十大重點、四位委員、語氣對照表改了（<code>nstc-review\config\</code>），或 <code>src\</code> 的指令與模板改了：在這個資料夾執行 <code>python build.py</code>，<code>安裝包\</code> 會重新產生。</li>
+<li>改完要請同事重新上傳技能（Claude、ChatGPT 重新上傳壓縮檔；Gemini 在技能的「⋯」選 Replace skill，或刪掉後重新上傳），或換掉專案裡的單檔版。</li>
+<li>新增或刪除細項時，<code>src\hints.yaml</code> 要跟著改；兩邊不一致時 <code>build.py</code> 會停下來並指出是哪個細項。</li>
+<li>技能版本寫在 <code>build.py</code> 的 <code>SKILL_VERSION</code>，會印在 <code>SKILL.md</code> 與單檔版的最後一行。</li>
+</ul>
+
+<footer>國科會計畫寫作與審閱助手 v1.1.0；規則來源：國科會計畫審查機器人（nstc-review）v1.2.1。</footer>
+</main>
+<script>
+document.querySelectorAll('pre').forEach(function(pre){
+  var b=document.createElement('button');
+  b.className='copy'; b.type='button'; b.textContent='複製';
+  b.addEventListener('click',function(){
+    var t=pre.querySelector('code').innerText;
+    var done=function(){b.textContent='已複製';setTimeout(function(){b.textContent='複製'},1500)};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fallback(t);done()});}
+    else{fallback(t);done();}
+  });
+  pre.appendChild(b);
+});
+function fallback(t){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(a);}
+</script>
+</body>
+</html>
