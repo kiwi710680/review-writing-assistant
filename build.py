@@ -30,7 +30,7 @@ SRC = ROOT / "src"
 OUT = ROOT / "安裝包"
 NAME = "nstc-proposal-coach"          # 技能名稱：小寫英數與連字號，資料夾名稱必須相同
 TITLE = "國科會計畫寫作與審閱助手"
-SKILL_VERSION = "1.1.0"
+SKILL_VERSION = "1.2.0"
 # 上傳規則：name 最多 64 字、description 最多 200 字；為了三個平台都能上傳，兩者只用英數與標點。
 DESCRIPTION = ("Co-write and review Taiwan NSTC research grant proposals in Traditional Chinese. Builds the structure "
                "matrix, drafts sections, and runs an on-request mock review with numbered revision suggestions.")
@@ -114,7 +114,8 @@ def main() -> int:
     hints = {str(k): v for k, v in yaml.safe_load(read(SRC / "hints.yaml")).items()}
 
     data = {"CHECKLIST_TABLES": checklist_tables(cl, hints), "REVIEWERS_TABLE": reviewers_table(rv, cl),
-            "TONE_TABLE": tone_table(cl), "NEVER_LIST": never_list(cl)}
+            "TONE_TABLE": tone_table(cl), "NEVER_LIST": never_list(cl),
+            "SKILL_VERSION": SKILL_VERSION, "RULES_VERSION": str(ver["version"])}
     refs = {key: fill(read(SRC / f"{key}.md"), data) for key, _ in REFS}
     core = read(SRC / "core.md")
     footer = f"\n\n---\n技能版本 {SKILL_VERSION}；規則來源：國科會計畫審查機器人（nstc-review）v{ver['version']}。"

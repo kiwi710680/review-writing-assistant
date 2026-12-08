@@ -85,7 +85,7 @@ footer{margin-top:56px;color:var(--muted);font-size:.88rem}
 <main>
 
 <h1>國科會計畫寫作與審閱助手</h1>
-<p class="sub">技能 <code>nstc-proposal-coach</code> v1.1.0｜裝進 Claude、ChatGPT 或 Gemini 的對話，陪你寫計畫；你需要時再啟動審查。規則與審查機器人程式版（nstc-review v1.2.1）是同一份。</p>
+<p class="sub">技能 <code>nstc-proposal-coach</code> v1.2.0｜裝進 Claude、ChatGPT 或 Gemini 的對話，陪你寫計畫；你需要時再啟動審查。規則與審查機器人程式版（nstc-review v1.2.1）是同一份。</p>
 
 <div class="note">
   <p><strong>使用原則</strong></p>
@@ -301,16 +301,20 @@ footer{margin-top:56px;color:var(--muted);font-size:.88rem}
 <tr><td>寫研究缺口、寫背景</td><td>已知、未知、本計畫三段；文獻只用你給的或它實際查到的</td><td>1</td></tr>
 <tr><td>風險與備案</td><td>每個 Aim 一張風險表，加第一年失敗時的替代路線</td><td>2、3</td></tr>
 <tr><td>預期成果</td><td>每年可計數的交付物表</td><td>3、8</td></tr>
-<tr><td>排時程、甘特圖</td><td>可貼進 Excel 的時程表，加時程檢查</td><td>3、10</td></tr>
-<tr><td>經費對一下</td><td>經費與工作項目的對應檢查（要給經費表）</td><td>10</td></tr>
+<tr><td>排時程、甘特圖</td><td>可貼進 Excel 的時程表，加時程檢查（含常被忘記的 IRB、資料申請、資料清理、論文撰寫）</td><td>3、10</td></tr>
+<tr><td>經費對一下</td><td>經費與工作項目的對應檢查、人力人月對工作量、常被漏掉的費用（要給經費表）</td><td>10</td></tr>
 <tr><td>寫摘要</td><td>中文摘要、逐句對應的英文摘要、計畫概述、關鍵詞</td><td>1、4、7</td></tr>
-<tr><td>架構圖怎麼畫</td><td>版型建議與每個框的文字（不產生圖片）</td><td>5、6</td></tr>
+<tr><td>架構圖怎麼畫</td><td>推薦版型與每個框的文字（不產生圖片）；要用 AI 繪圖時另給一份四段式 prompt</td><td>5、6</td></tr>
 <tr><td>改這段、潤稿</td><td>改寫，說明改了什麼、連動要改哪裡</td><td>7</td></tr>
 <tr><td>對這段做小檢查</td><td>這一段還缺什麼，2–5 條；不打分數</td><td>依段落</td></tr>
 <tr><td>快審</td><td>整體判斷、致命缺口、最優先 5 條建議</td><td>全部</td></tr>
 <tr><td>完整審查</td><td>七節審查結果（見下一節）</td><td>全部</td></tr>
 <tr><td>照建議 N 改、解釋建議 N</td><td>改寫與連動修改；或說明委員為什麼在意</td><td></td></tr>
+<tr><td>給我狀態卡（或在新對話貼上狀態卡）</td><td>一段可複製的審查進度：矩陣狀態、建議編號與是否已改、未補的資料。貼回任何對話就能接著改，不必重審</td><td></td></tr>
+<tr><td>（貼上兩次審查的狀態卡）比對一下</td><td>兩次都提到的建議（優先處理）與只出現一次的建議</td><td></td></tr>
+<tr><td>（貼上國科會審查意見）幫我寫回覆</td><td>前次審查意見回覆表：逐條原文、回應、新版修改位置、是否已回應；有舊版時加改稿前後對照</td><td>依意見</td></tr>
 </table></div>
+<p>審查的新穎性一節會給 6 層 PubMed 檢索式（嚴格、中等、寬鬆、含對照、回顧、亞洲族群）。平台沒有搜尋工具時，把檢索式貼到 PubMed，再把結果貼回對話，它會接著比較並列出「最相近但草稿沒引用」的文獻。</p>
 
 <h2 id="review">6. 審查怎麼運作</h2>
 <p>完整審查的輸出順序固定，和程式版的審查報告相同。每一節第一行是一句總結。一則回應放不下時，它會先給 ①②，你回「繼續」再給其餘。</p>
@@ -414,7 +418,7 @@ footer{margin-top:56px;color:var(--muted);font-size:.88rem}
 <li>技能版本寫在 <code>build.py</code> 的 <code>SKILL_VERSION</code>，會印在 <code>SKILL.md</code> 與單檔版的最後一行。</li>
 </ul>
 
-<footer>國科會計畫寫作與審閱助手 v1.1.0；規則來源：國科會計畫審查機器人（nstc-review）v1.2.1。</footer>
+<footer>國科會計畫寫作與審閱助手 v1.2.0；規則來源：國科會計畫審查機器人（nstc-review）v1.2.1。</footer>
 </main>
 <script>
 document.querySelectorAll('pre').forEach(function(pre){
